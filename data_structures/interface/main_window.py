@@ -1,3 +1,4 @@
+
 import sys
 from copy import deepcopy
 
@@ -93,6 +94,8 @@ class MainWindow(QMainWindow):
 
         main_layout.addLayout(top_bar)
 
+        # BUTTON BAR
+
         button_bar = QHBoxLayout()
         button_bar.setSpacing(7)
 
@@ -119,6 +122,8 @@ class MainWindow(QMainWindow):
 
         main_layout.addLayout(button_bar)
 
+        
+
         top_area = QHBoxLayout()
         top_area.setSpacing(12)
 
@@ -138,6 +143,7 @@ class MainWindow(QMainWindow):
         self.foundation_buttons = {}
 
         for suit in suits:
+
             button = QPushButton()
             button.setFixedSize(self.CARD_W, self.CARD_H)
 
@@ -151,13 +157,13 @@ class MainWindow(QMainWindow):
 
         main_layout.addLayout(top_area)
 
-
         self.status_label = QLabel(
             "Select a face-up card, then select its destination."
         )
+
         main_layout.addWidget(self.status_label)
 
-
+    
 
         self.scroll_area = QScrollArea()
         self.scroll_area.setWidgetResizable(True)
@@ -202,6 +208,7 @@ class MainWindow(QMainWindow):
         self.tableau_columns = []
 
         for i in range(7):
+
             column = QWidget()
             column.setFixedWidth(self.CARD_W)
 
@@ -223,7 +230,9 @@ class MainWindow(QMainWindow):
         self.update_history_buttons()
         self.update_draw_buttons()
 
-    
+    # =====================================
+    # BUTTON CREATION
+    # =====================================
 
     def create_button(self, text):
 
@@ -256,11 +265,10 @@ class MainWindow(QMainWindow):
 
         self.game.set_draw_mode(count)
 
-        self.status_label.setText(
-            f"Draw mode changed to Draw {count}."
-        )
-
         self.update_draw_buttons()
+
+
+        self.draw_card()
 
     def update_draw_buttons(self):
 
@@ -312,7 +320,7 @@ class MainWindow(QMainWindow):
                 }
             """)
 
-    
+   
 
     def card_display_text(self, card):
 
@@ -331,6 +339,7 @@ class MainWindow(QMainWindow):
         }
 
         rank = ranks.get(card.rank, str(card.rank))
+
         return f"{rank}\n{symbols[card.suit]}"
 
     def create_card_button(self, card, callback, selected=False):
@@ -379,6 +388,7 @@ class MainWindow(QMainWindow):
             """)
 
         button.clicked.connect(callback)
+
         return button
 
     
@@ -391,10 +401,11 @@ class MainWindow(QMainWindow):
 
         self.undo_stack.push(snapshot)
         self.redo_stack = Stack()
+
         self.update_history_buttons()
 
     def update_history_buttons(self):
-        
+
         return
 
     def restore_snapshot(self, snapshot):
@@ -414,6 +425,7 @@ class MainWindow(QMainWindow):
     def undo_move(self):
 
         if self.undo_stack.is_empty():
+
             self.status_label.setText("Nothing to undo.")
             return
 
@@ -423,15 +435,19 @@ class MainWindow(QMainWindow):
         )
 
         self.redo_stack.push(current)
+
         previous = self.undo_stack.pop()
 
         self.restore_snapshot(previous)
+
         self.status_label.setText("Previous move restored.")
+
         self.update_history_buttons()
 
     def redo_move(self):
 
         if self.redo_stack.is_empty():
+
             self.status_label.setText("Nothing to redo.")
             return
 
@@ -441,13 +457,18 @@ class MainWindow(QMainWindow):
         )
 
         self.undo_stack.push(current)
+
         next_state = self.redo_stack.pop()
 
         self.restore_snapshot(next_state)
+
         self.status_label.setText("Move restored again.")
+
         self.update_history_buttons()
 
-    
+    # =====================================
+    # REFRESH BOARD
+    # =====================================
 
     def refresh_board(self):
 
@@ -477,6 +498,7 @@ class MainWindow(QMainWindow):
                 }
             """)
 
+    
 
         if self.game.waste:
 
@@ -514,7 +536,6 @@ class MainWindow(QMainWindow):
                 }
             """)
 
-        
 
         symbols = {
             "Hearts": "♥",
@@ -564,7 +585,7 @@ class MainWindow(QMainWindow):
                     }
                 """)
 
-
+        # TABLEAU
 
         max_cards = max(
             (len(pile) for pile in self.game.tableau),
@@ -639,7 +660,6 @@ class MainWindow(QMainWindow):
 
                 button.show()
 
-
         self.score_label.setText(
             f"Score: {self.game.score}"
         )
@@ -650,7 +670,7 @@ class MainWindow(QMainWindow):
 
         self.update_history_buttons()
 
-        
+        # WIN CHECK
 
         if (
             self.game.check_win()
@@ -668,15 +688,22 @@ class MainWindow(QMainWindow):
                 f"Moves: {self.moves}"
             )
 
-   
+    # =====================================
+    # DRAW CARD
+    # =====================================
 
     def draw_card(self):
+
+        if not self.game.stock and not self.game.waste:
+
+            self.status_label.setText("No cards left to draw.")
+            return
 
         self.save_history()
 
         self.game.draw_from_stock()
-        self.moves += 1
 
+        self.moves += 1
         self.selected = None
 
         self.status_label.setText(
@@ -686,6 +713,7 @@ class MainWindow(QMainWindow):
         self.refresh_board()
 
     
+
     def select_waste(self):
 
         if not self.game.waste:
@@ -700,6 +728,7 @@ class MainWindow(QMainWindow):
         self.refresh_board()
 
     
+
     def select_tableau(self, pile_index, card_index):
 
         pile = self.game.tableau[pile_index]
@@ -749,7 +778,9 @@ class MainWindow(QMainWindow):
 
         self.move_to_tableau(pile_index)
 
-   
+    # =====================================
+    # MOVE TO TABLEAU
+    # =====================================
 
     def move_to_tableau(self, target_index):
 
@@ -761,6 +792,7 @@ class MainWindow(QMainWindow):
         if source_type == "waste":
 
             if not self.game.waste:
+
                 self.finish_move(False)
                 return
 
@@ -794,6 +826,7 @@ class MainWindow(QMainWindow):
             moving_cards = source[card_index:]
 
             if not moving_cards:
+
                 self.finish_move(False)
                 return
 
@@ -802,6 +835,7 @@ class MainWindow(QMainWindow):
             for card in moving_cards:
 
                 if not card.face_up:
+
                     valid = False
                     break
 
@@ -850,6 +884,7 @@ class MainWindow(QMainWindow):
         if source_type == "waste":
 
             if not self.game.waste:
+
                 self.finish_move(False)
                 return
 
@@ -880,6 +915,7 @@ class MainWindow(QMainWindow):
             moving_cards = self.game.tableau[source_index][card_index:]
 
             if not moving_cards or moving_cards[0].rank != 13:
+
                 self.finish_move(False)
                 return
 
@@ -893,8 +929,7 @@ class MainWindow(QMainWindow):
 
         self.finish_move(success)
 
-   
-
+    
     def move_to_foundation(self, suit):
 
         if self.selected is None:
@@ -919,6 +954,7 @@ class MainWindow(QMainWindow):
                 ):
 
                     self.save_history()
+
                     success = self.game.move_waste_to_foundation()
 
         else:
@@ -943,7 +979,8 @@ class MainWindow(QMainWindow):
 
         self.finish_move(success)
 
-   
+    
+
     def finish_move(self, success):
 
         if success:
@@ -973,6 +1010,7 @@ class MainWindow(QMainWindow):
         self.won_message_shown = False
 
         self.timer.start(1000)
+
         self.time_label.setText("Time: 00:00")
         self.status_label.setText("New game started.")
 
