@@ -13,9 +13,7 @@ class GameEngine:
         self.draw_count = 1
         self.new_game()
 
-    # =========================================
-    # NEW GAME
-    # =========================================
+    
     def new_game(self):
 
         self.deck = Deck()
@@ -34,35 +32,31 @@ class GameEngine:
         }
 
         self.score = 0
-
-        # Queue
         self.action_queue = Queue()
 
-        # Linked List
+        
         self.move_history = LinkedList()
 
-        # CardMap
+    
         self.card_map = CardMap()
 
-        # Track all 52 cards
+        
         self.refresh_card_map()
 
-    # =========================================
-    # CARD MAP
-    # =========================================
+   
     def refresh_card_map(self):
 
         self.card_map.clear()
 
-        # Stock cards
+    
         for card in self.stock:
             self.card_map.add(card, "Stock")
 
-        # Waste cards
+        
         for card in self.waste:
             self.card_map.add(card, "Waste")
 
-        # Tableau cards
+    
         for index, pile in enumerate(self.tableau):
 
             for card in pile:
@@ -71,7 +65,7 @@ class GameEngine:
                     f"Tableau {index + 1}"
                 )
 
-        # Foundation cards
+    
         for suit, pile in self.foundations.items():
 
             for card in pile:
@@ -88,9 +82,7 @@ class GameEngine:
 
         return self.card_map.size()
 
-    # =========================================
-    # QUEUE: ACTION HISTORY
-    # =========================================
+    
     def record_action(self, action):
 
         self.action_queue.enqueue(action)
@@ -107,9 +99,7 @@ class GameEngine:
 
         self.action_queue.clear()
 
-    # =========================================
-    # LINKED LIST: MOVE HISTORY
-    # =========================================
+   
     def record_move(self, move):
 
         self.move_history.append(move)
@@ -126,9 +116,7 @@ class GameEngine:
 
         return self.move_history.remove_last()
 
-    # =========================================
-    # DRAW MODE
-    # =========================================
+   
     def set_draw_mode(self, count):
 
         if count not in (1, 3):
@@ -142,9 +130,7 @@ class GameEngine:
 
         return True
 
-    # =========================================
-    # COUNT ALL CARDS
-    # =========================================
+   
     def count_all_cards(self):
 
         total = len(self.stock) + len(self.waste)
@@ -157,9 +143,7 @@ class GameEngine:
 
         return total
 
-    # =========================================
-    # DRAW FROM STOCK
-    # =========================================
+    
     def draw_from_stock(self):
 
         if self.stock:
@@ -186,7 +170,7 @@ class GameEngine:
 
             return last_drawn_card
 
-        # Recycle waste
+        
         elif self.waste:
 
             recycled_count = len(self.waste)
@@ -208,9 +192,7 @@ class GameEngine:
 
         return None
 
-    # =========================================
-    # VALID TABLEAU MOVE
-    # =========================================
+    
     def is_valid_tableau_move(self, card, target_pile):
 
         if not card.face_up:
@@ -227,9 +209,7 @@ class GameEngine:
             and card.rank == top_card.rank - 1
         )
 
-    # =========================================
-    # WASTE TO TABLEAU
-    # =========================================
+   
     def move_waste_to_tableau(self, pile_index):
 
         if not self.waste:
@@ -262,9 +242,7 @@ class GameEngine:
 
         return False
 
-    # =========================================
-    # WASTE TO FOUNDATION
-    # =========================================
+    
     def move_waste_to_foundation(self):
 
         if not self.waste:
@@ -291,9 +269,7 @@ class GameEngine:
 
         return False
 
-    # =========================================
-    # VALID FOUNDATION MOVE
-    # =========================================
+    
     def is_valid_foundation_move(self, card, foundation):
 
         if not card.face_up:
@@ -309,9 +285,7 @@ class GameEngine:
             and card.rank == top_card.rank + 1
         )
 
-    # =========================================
-    # TABLEAU TO TABLEAU
-    # =========================================
+    
     def move_tableau_to_tableau(
         self,
         source_index,
@@ -360,7 +334,7 @@ class GameEngine:
 
         cards_to_move = source[moving_index:]
 
-        # Validate complete sequence
+        
         for i in range(len(cards_to_move) - 1):
 
             upper_card = cards_to_move[i]
@@ -376,11 +350,11 @@ class GameEngine:
 
         moved_cards = [str(card) for card in cards_to_move]
 
-        # Move cards
+        
         for _ in range(len(cards_to_move)):
             target.append(source.pop(moving_index))
 
-        # Flip newly exposed card
+    
         if source and not source[-1].face_up:
 
             source[-1].face_up = True
@@ -398,9 +372,7 @@ class GameEngine:
 
         return True
 
-    # =========================================
-    # TABLEAU TO FOUNDATION
-    # =========================================
+   
     def move_tableau_to_foundation(self, pile_index):
 
         if not 0 <= pile_index < len(self.tableau):
@@ -444,9 +416,7 @@ class GameEngine:
 
         return False
 
-    # =========================================
-    # WINNING CONDITION
-    # =========================================
+    
     def check_win(self):
 
         total_cards = sum(
@@ -455,9 +425,7 @@ class GameEngine:
 
         return total_cards == 52
 
-    # =========================================
-    # GAME STATUS
-    # =========================================
+   
     def show_status(self):
 
         print("\n========== GAME STATUS ==========")

@@ -15,7 +15,7 @@ class Queue:
         item = self.items[self.front_index]
         self.front_index += 1
 
-        # Reset queue when all items have been processed
+        
         if self.front_index == len(self.items):
             self.items = []
             self.front_index = 0
